@@ -1,3 +1,4 @@
+-- A2-01: DIM 公共维度层（5张表）
 USE fba_dw;
 
 -- 1. 日期维表（2023-2030，覆盖最早出货日 2023-09-05）
@@ -30,7 +31,7 @@ CREATE TABLE IF NOT EXISTS dim_store (
 -- 3. SKU 总线维表（二期接 Listing/库存/广告全靠它关联）
 CREATE TABLE IF NOT EXISTS dim_sku (
     sku_id          INT          AUTO_INCREMENT PRIMARY KEY,
-    store_id        INT          NOT NULL COMMENT '关联 dim_store.store_id',
+    store_id        INT          NOT NULL COMMENT '逻辑关联 dim_store.store_id',
     msku            VARCHAR(80)  NOT NULL COMMENT '业务主键 MSKU',
     asin            VARCHAR(20)  NULL,
     product_name    VARCHAR(200) NULL COMMENT '品名',
