@@ -1,0 +1,222 @@
+<mxfile host="65bd71144e">
+    <diagram id="fba-supply-chain-arch-v2" name="总体架构蓝图">
+        <mxGraphModel dx="888" dy="407" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="880" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="跨境电商供应链数仓与决策平台 — 总体架构蓝图" vertex="1">
+                    <mxGeometry height="28" width="1440" x="40" y="14" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#64748B;fontFamily=Microsoft YaHei;" value="MySQL 8.0 (fba_dw) · Apache DolphinScheduler · Python SQL-First · FineBI 6.0 · Streamlit（数据库唯一真源 SSOT）" vertex="1">
+                    <mxGeometry height="20" width="1440" x="40" y="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#EEF2FF;strokeColor=#6366F1;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=13;fontColor=#312E81;fontFamily=Microsoft YaHei;" value="&lt;b&gt;调度与告警层 · Apache DolphinScheduler（Docker 限内存部署）&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="82" width="1440" x="40" y="78" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=40;fillColor=#FFFFFF;strokeColor=#A5B4FC;strokeWidth=1;fontSize=11;fontColor=#3730A3;fontFamily=Microsoft YaHei;" value="日更定时 + 日内多次手动触发" vertex="1">
+                    <mxGeometry height="32" width="310" x="60" y="114" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=40;fillColor=#FFFFFF;strokeColor=#A5B4FC;strokeWidth=1;fontSize=11;fontColor=#3730A3;fontFamily=Microsoft YaHei;" value="${biz_date} 参数化幂等补数" vertex="1">
+                    <mxGeometry height="32" width="310" x="395" y="114" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=40;fillColor=#FFFFFF;strokeColor=#A5B4FC;strokeWidth=1;fontSize=11;fontColor=#3730A3;fontFamily=Microsoft YaHei;" value="采集失败自动重试与超时熔断" vertex="1">
+                    <mxGeometry height="32" width="310" x="730" y="114" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=40;fillColor=#FFFFFF;strokeColor=#A5B4FC;strokeWidth=1;fontSize=11;fontColor=#3730A3;fontFamily=Microsoft YaHei;" value="DQ 异常 Webhook 告警通知" vertex="1">
+                    <mxGeometry height="32" width="310" x="1065" y="114" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=10;fontSize=13;fontColor=#1E293B;fontFamily=Microsoft YaHei;" value="&lt;b&gt;1. 数据源层 (Data Sources)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="550" width="230" x="40" y="204" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=#475569;fontFamily=Microsoft YaHei;" value="一期生产源（实线）" vertex="1">
+                    <mxGeometry height="20" width="198" x="56" y="244" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.2;fontSize=11;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="&lt;b&gt;铭志物流 API&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#64748B&#39; style=&#39;font-size:10px&#39;&gt;日内多更主力（242 票）&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="68" width="198" x="56" y="268" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.2;fontSize=11;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="&lt;b&gt;货件序号*.xlsx&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#64748B&#39; style=&#39;font-size:10px&#39;&gt;批次装箱与少发（表头匹配）&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="68" width="198" x="56" y="350" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.2;fontSize=11;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="&lt;b&gt;旧库一次性迁移&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#64748B&#39; style=&#39;font-size:10px&#39;&gt;7 家旧物流商（421 票归档）&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="68" width="198" x="56" y="432" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=#64748B;fontFamily=Microsoft YaHei;" value="二期预留接入（虚线）" vertex="1">
+                    <mxGeometry height="20" width="198" x="56" y="518" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.2;dashed=1;dashPattern=6 4;fontSize=11;fontColor=#475569;fontFamily=Microsoft YaHei;" value="&lt;b&gt;领星 Listing 日快照&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#64748B&#39; style=&#39;font-size:10px&#39;&gt;82 列（含销量/广告/FBA费）&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="68" width="198" x="56" y="542" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.2;dashed=1;dashPattern=6 4;fontSize=11;fontColor=#475569;fontFamily=Microsoft YaHei;" value="&lt;b&gt;广告搜索词报表&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#64748B&#39; style=&#39;font-size:10px&#39;&gt;投放效果与四象限分析&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="68" width="198" x="56" y="624" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#94A3B8;fontFamily=Microsoft YaHei;" value="注：停更旧 Sheet 剔除主链路" vertex="1">
+                    <mxGeometry height="30" width="198" x="56" y="708" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F0F9FF;strokeColor=#38BDF8;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=10;fontSize=13;fontColor=#0C4A6E;fontFamily=Microsoft YaHei;" value="&lt;b&gt;2. 采集与执行层 (Ingestion)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="550" width="214" x="326" y="204" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=1;fontColor=#0369A1;fontFamily=Microsoft YaHei;" value="Python 同步轻管道（≤150行）" vertex="1">
+                    <mxGeometry height="20" width="182" x="342" y="244" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.2;fontSize=11;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="&lt;b&gt;Adapter 采集器&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#475569&#39; style=&#39;font-size:10px&#39;&gt;铭志 API + Mock 适配&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="78" width="182" x="342" y="272" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.2;fontSize=11;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="&lt;b&gt;Excel 导入器&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#475569&#39; style=&#39;font-size:10px&#39;&gt;批次解析 / 缺表告警&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="78" width="182" x="342" y="368" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.2;fontSize=11;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="&lt;b&gt;SQL Runner&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#475569&#39; style=&#39;font-size:10px&#39;&gt;参数化执行 ELT 与 DQ&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="78" width="182" x="342" y="464" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.2;fontSize=11;fontColor=#0F172A;fontFamily=Microsoft YaHei;" value="&lt;b&gt;Excel 单向导出器&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#475569&#39; style=&#39;font-size:10px&#39;&gt;生成 A–W 23 列样式表&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="78" width="182" x="342" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=1;dashed=1;fontSize=10;fontColor=#0369A1;fontFamily=Microsoft YaHei;" value="&lt;b&gt;双模式切换&lt;/b&gt;&lt;br/&gt;APP_MODE = prod | mock" vertex="1">
+                    <mxGeometry height="58" width="182" x="342" y="668" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=10;fontSize=13;fontColor=#064E3B;fontFamily=Microsoft YaHei;" value="&lt;b&gt;3. MySQL 8.0 企业级数仓层（fba_dw · 复用本机 3306）&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="550" width="576" x="596" y="204" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=10;spacingRight=8;spacingTop=10;fontSize=10;fontColor=#1E293B;strokeWidth=1.3;fontFamily=Microsoft YaHei;fillColor=#FFFFFF;strokeColor=#34D399;" value="&lt;b style=&#39;font-size:12px;color:#065F46&#39;&gt;ODS 贴源层&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• 原始 JSON 快照&lt;br/&gt;• MD5 判重追加&lt;br/&gt;• 批次 Excel 原文&lt;br/&gt;• Listing 预留表" vertex="1">
+                    <mxGeometry height="206" width="122" x="614" y="256" as="geometry"/>
+                </mxCell>
+                <mxCell id="27" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=10;spacingRight=8;spacingTop=10;fontSize=10;fontColor=#1E293B;strokeWidth=1.3;fontFamily=Microsoft YaHei;fillColor=#FFFFFF;strokeColor=#10B981;" value="&lt;b style=&#39;font-size:12px;color:#065F46&#39;&gt;DWD 明细层&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• 轨迹展开去重&lt;br/&gt;• 6 阶段归一化&lt;br/&gt;• &lt;font color=&#39;#DC2626&#39;&gt;TA 禁映送达&lt;/font&gt;&lt;br/&gt;• 人工修正真源表" vertex="1">
+                    <mxGeometry height="206" width="122" x="754" y="256" as="geometry"/>
+                </mxCell>
+                <mxCell id="28" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=10;spacingRight=8;spacingTop=10;fontSize=10;fontColor=#1E293B;strokeWidth=1.3;fontFamily=Microsoft YaHei;fillColor=#FFFFFF;strokeColor=#059669;" value="&lt;b style=&#39;font-size:12px;color:#065F46&#39;&gt;DWS 宽表层&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• 货件累积快照&lt;br/&gt;• 全真 DATE/成本&lt;br/&gt;• 批次履约汇总&lt;br/&gt;• 少发率预计算" vertex="1">
+                    <mxGeometry height="206" width="122" x="894" y="256" as="geometry"/>
+                </mxCell>
+                <mxCell id="29" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=10;spacingRight=8;spacingTop=10;fontSize=10;fontColor=#1E293B;strokeWidth=1.3;fontFamily=Microsoft YaHei;fillColor=#FFFFFF;strokeColor=#047857;" value="&lt;b style=&#39;font-size:12px;color:#065F46&#39;&gt;ADS 集市层&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• 三级 SLA 基线&lt;br/&gt;• MAD+指数衰减&lt;br/&gt;• 月度成本/滞留&lt;br/&gt;• 23 列导出视图" vertex="1">
+                    <mxGeometry height="206" width="122" x="1034" y="256" as="geometry"/>
+                </mxCell>
+                <mxCell id="30" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=10;spacingRight=8;spacingTop=10;fontSize=10;fontColor=#1E293B;strokeWidth=1.3;fontFamily=Microsoft YaHei;fillColor=#F0FDFA;strokeColor=#14B8A6;" value="&lt;b style=&#39;font-size:12px;color:#0F766E&#39;&gt;DIM 公共维度层（总线插座）&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• &lt;b&gt;dim_date&lt;/b&gt;：2023–2030 日期维表&lt;br/&gt;• &lt;b&gt;dim_store&lt;/b&gt;：4 站点店铺字典&lt;br/&gt;• &lt;b&gt;dim_sku&lt;/b&gt;：跨业务域 SKU 总线&lt;br/&gt;• &lt;b&gt;dim_carrier_channel&lt;/b&gt;：8 家物流商&lt;br/&gt;• &lt;b&gt;dim_carrier_event_mapping&lt;/b&gt;：28 码" vertex="1">
+                    <mxGeometry height="214" width="254" x="614" y="522" as="geometry"/>
+                </mxCell>
+                <mxCell id="31" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=10;spacingRight=8;spacingTop=10;fontSize=10;fontColor=#1E293B;strokeWidth=1.3;fontFamily=Microsoft YaHei;fillColor=#F8FAFC;strokeColor=#64748B;" value="&lt;b style=&#39;font-size:12px;color:#334155&#39;&gt;META 数据治理与审计层&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• &lt;b&gt;meta_etl_job_log&lt;/b&gt;：批次耗时与行数&lt;br/&gt;• &lt;b&gt;meta_dq_check_log&lt;/b&gt;：7 条自动质检&lt;br/&gt;• &lt;b&gt;sys_audit_log&lt;/b&gt;：人工修改前后留痕&lt;br/&gt;&lt;br/&gt;&lt;font color=&#39;#0F766E&#39;&gt;&lt;b&gt;核心保障：幂等重跑 · 质量门禁&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="214" width="256" x="900" y="522" as="geometry"/>
+                </mxCell>
+                <mxCell id="32" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFBEB;strokeColor=#F59E0B;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=10;fontSize=13;fontColor=#78350F;fontFamily=Microsoft YaHei;" value="&lt;b&gt;4. 消费与应用层 (Serving)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="550" width="246" x="1234" y="204" as="geometry"/>
+                </mxCell>
+                <mxCell id="33" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=12;spacingRight=10;spacingTop=10;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.3;fontSize=10;fontColor=#1E293B;fontFamily=Microsoft YaHei;" value="&lt;b style=&#39;font-size:12px;color:#92400E&#39;&gt;FineBI 6.0 管理看板&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#B45309&#39;&gt;只读账号 finebi_ro 直连&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• ① 履约与异常滞留监控&lt;br/&gt;• ② 渠道 SLA 与成本评估&lt;br/&gt;• ③ 批次履约与少发追踪" vertex="1">
+                    <mxGeometry height="144" width="214" x="1250" y="256" as="geometry"/>
+                </mxCell>
+                <mxCell id="34" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=12;spacingRight=10;spacingTop=10;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.3;fontSize=10;fontColor=#1E293B;fontFamily=Microsoft YaHei;" value="&lt;b style=&#39;font-size:12px;color:#92400E&#39;&gt;单向标准 Excel 导出&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;• 货件时效表.xlsx（A–W 23列）&lt;br/&gt;• 真日期单元格 · 统一样式&lt;br/&gt;• &lt;b&gt;彻底废弃双向写回&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="126" width="214" x="1250" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="35" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;verticalAlign=top;align=left;spacingLeft=12;spacingRight=10;spacingTop=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontSize=10;fontColor=#1E293B;fontFamily=Microsoft YaHei;" value="&lt;b style=&#39;font-size:12px;color:#9A3412&#39;&gt;Streamlit 纯 Python 操作台&lt;/b&gt;&lt;br/&gt;&lt;font color=&#39;#C2410C&#39;&gt;5 人团队共用 · 零前端代码&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• 改状态/费用（写审计日志）&lt;br/&gt;• 拖拽上传批次 Excel&lt;br/&gt;• 查 DQ 告警 · 手动触发同步" vertex="1">
+                    <mxGeometry height="170" width="214" x="1250" y="566" as="geometry"/>
+                </mxCell>
+                <mxCell id="36" edge="1" parent="1" source="26" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#059669;endArrow=classic;fontSize=10;fontColor=#065F46;fontFamily=Microsoft YaHei;" target="27" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="37" edge="1" parent="1" source="27" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#059669;endArrow=classic;fontSize=10;fontColor=#065F46;fontFamily=Microsoft YaHei;" target="28" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="38" edge="1" parent="1" source="28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#059669;endArrow=classic;fontSize=10;fontColor=#065F46;fontFamily=Microsoft YaHei;" target="29" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="39" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.3;strokeColor=#0D9488;dashed=1;dashPattern=4 4;endArrow=classic;fontSize=10;fontColor=#0F766E;fontFamily=Microsoft YaHei;" value="一致维度关联">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="775" y="522" as="sourcePoint"/>
+                        <mxPoint x="775" y="462" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="40" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#94A3B8;dashed=1;dashPattern=5 4;endArrow=classic;fontSize=10;fontColor=#64748B;fontFamily=Microsoft YaHei;" value="日志与DQ">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="955" y="462" as="sourcePoint"/>
+                        <mxPoint x="955" y="522" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="41" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#94A3B8;dashed=1;dashPattern=5 4;endArrow=classic;fontSize=10;fontColor=#64748B;fontFamily=Microsoft YaHei;" value="质量门禁">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1095" y="462" as="sourcePoint"/>
+                        <mxPoint x="1095" y="522" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="42" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#475569;endArrow=classic;fontSize=10;fontColor=#334155;fontFamily=Microsoft YaHei;" value="一期">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="270" y="384" as="sourcePoint"/>
+                        <mxPoint x="326" y="384" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="43" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.4;strokeColor=#94A3B8;dashed=1;dashPattern=5 4;endArrow=classic;fontSize=10;fontColor=#64748B;fontFamily=Microsoft YaHei;" value="二期">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="270" y="616" as="sourcePoint"/>
+                        <mxPoint x="326" y="616" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="44" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=classic;fontSize=10;fontColor=#0369A1;fontFamily=Microsoft YaHei;" value="写ODS">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="540" y="359" as="sourcePoint"/>
+                        <mxPoint x="614" y="359" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="45" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#059669;endArrow=classic;fontSize=10;fontColor=#065F46;fontFamily=Microsoft YaHei;" value="只读直连">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1156" y="328" as="sourcePoint"/>
+                        <mxPoint x="1250" y="328" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="46" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#059669;endArrow=classic;fontSize=10;fontColor=#065F46;fontFamily=Microsoft YaHei;" value="单向导出">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1203" y="430"/>
+                            <mxPoint x="1203" y="483"/>
+                        </Array>
+                        <mxPoint x="1156" y="430" as="sourcePoint"/>
+                        <mxPoint x="1250" y="483" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="47" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4F46E5;dashed=1;dashPattern=5 4;endArrow=classic;fontSize=10;fontColor=#3730A3;fontFamily=Microsoft YaHei;" value="触发采集/导出">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="433" y="160" as="sourcePoint"/>
+                        <mxPoint x="433" y="204" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="48" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4F46E5;dashed=1;dashPattern=5 4;endArrow=classic;fontSize=10;fontColor=#3730A3;fontFamily=Microsoft YaHei;" value="编排 SQL-First ELT &amp; DQ">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="884" y="160" as="sourcePoint"/>
+                        <mxPoint x="884" y="204" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="49" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#EA580C;endArrow=classic;fontSize=10;fontColor=#C2410C;fontFamily=Microsoft YaHei;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1357" y="566" as="sourcePoint"/>
+                        <mxPoint x="1357" y="546" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="50" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#EA580C;endArrow=classic;fontSize=10;fontColor=#C2410C;fontFamily=Microsoft YaHei;" value="写审计/查DQ">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1250" y="651" as="sourcePoint"/>
+                        <mxPoint x="1156" y="651" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="51" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#EA580C;endArrow=classic;fontSize=10;fontColor=#C2410C;fontFamily=Microsoft YaHei;" value="受控人工修正写入（数据库唯一真源 SSOT）">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1357" y="792"/>
+                            <mxPoint x="884" y="792"/>
+                            <mxPoint x="884" y="492"/>
+                            <mxPoint x="835" y="492"/>
+                        </Array>
+                        <mxPoint x="1357" y="736" as="sourcePoint"/>
+                        <mxPoint x="835" y="462" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="52" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4F46E5;dashed=1;dashPattern=5 4;endArrow=classic;fontSize=10;fontColor=#3730A3;fontFamily=Microsoft YaHei;" value="手动触发">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1522" y="651"/>
+                            <mxPoint x="1522" y="119"/>
+                        </Array>
+                        <mxPoint x="1464" y="651" as="sourcePoint"/>
+                        <mxPoint x="1480" y="119" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="53" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#F8FAFC;strokeColor=#E2E8F0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#475569;fontFamily=Microsoft YaHei;" value="图例：  ━━ 实线(绿/蓝/灰) = 生产数据流      ┄┄ 虚线(靛蓝) = 调度与触发控制流      ┄┄ 虚线(灰/青) = 二期预留 / 维度与治理关联      ━━ 实线(橙) = 操作台受控写入 (SSOT，废弃双向回写 Excel)" vertex="1">
+                    <mxGeometry height="34" width="1440" x="40" y="822" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

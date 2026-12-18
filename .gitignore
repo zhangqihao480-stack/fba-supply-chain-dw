@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.xlsx
+*.xlsm
+*.db
+__pycache__/
+*.py[cod]
+logs/
+backups/
+data/
+.DS_Store
