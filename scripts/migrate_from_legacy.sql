@@ -121,6 +121,7 @@ ON DUPLICATE KEY UPDATE
 
 -- ----------------------------------------------------------------------------
 -- Step 3: 迁移 DWD 批次装箱与少发明细 (shipment_items -> dwd_shipment_item_detail)
+-- 口径校验：旧库 shipment_items.boxes 已扣减少发箱数(即实发箱数)，故计划箱数 = boxes + short_box
 -- ----------------------------------------------------------------------------
 INSERT INTO fba_dw.dwd_shipment_item_detail (
     order_num,
@@ -144,9 +145,9 @@ FROM (
         COALESCE(i.declared_qty, 0)                                             AS declared_qty,
         NULL                                                                    AS shipped_qty,
         COALESCE(i.pieces_per_box, 0)                                           AS pieces_per_box,
-        COALESCE(i.boxes, 0)                                                    AS planned_boxes,
+        COALESCE(i.boxes, 0) + COALESCE(i.short_box, 0)                         AS planned_boxes,
         COALESCE(i.short_box, 0)                                                AS short_box,
-        GREATEST(COALESCE(i.boxes, 0) - COALESCE(i.short_box, 0), 0)            AS actual_boxes,
+        COALESCE(i.boxes, 0)                                                    AS actual_boxes,
         ROUND(COALESCE(i.short_box, 0) * COALESCE(i.pieces_per_box, 0))         AS short_qty,
         NULLIF(TRIM(i.source_file), '') COLLATE utf8mb4_unicode_ci              AS source_file
     FROM fba_tracking.shipment_items i
