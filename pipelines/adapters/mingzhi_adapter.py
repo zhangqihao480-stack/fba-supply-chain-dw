@@ -1,4 +1,4 @@
-"""B3-05: 铭志物流商增量轨迹采集适配器 (API -> ods_logistics_track_raw)"""
+"""B3-05: 铭志物流商增量轨迹采集适配器 (登录拿Bearer Token -> API -> ods_logistics_track_raw)"""
 from __future__ import annotations
 
 import argparse
@@ -7,11 +7,14 @@ import sys
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from pipelines.adapters.base import BaseCarrierAdapter, load_local_env
+
+NO_PROXY = {"http": None, "https": None}
 
 
 class MingzhiAdapter(BaseCarrierAdapter):
@@ -20,28 +23,64 @@ class MingzhiAdapter(BaseCarrierAdapter):
 
     def __init__(self) -> None:
         load_local_env()
-        self.api_url = os.getenv("MINGZHI_API_URL", "").strip()
-        self.api_token = os.getenv("MINGZHI_API_TOKEN", "").strip()
-        self.api_cookie = os.getenv("MINGZHI_COOKIE", "").strip()
-        self.timeout = int(os.getenv("MINGZHI_TIMEOUT", "15"))
+        self.api_base = os.getenv("MINGZHI_API_BASE", "").strip().rstrip("/")
+        self.login_url = self._build_url(os.getenv("MINGZHI_LOGIN_URL", "/auth/login/"))
+        self.track_url = self._build_url(os.getenv("MINGZHI_TRACK_URL", "/api/FbaOrderParcelTrack/"))
+        self.username = os.getenv("MINGZHI_USERNAME", "").strip()
+        self.password = os.getenv("MINGZHI_PASSWORD", "").strip()
+        self.origin = os.getenv("MINGZHI_ORIGIN", "http://erp.mz56.com").strip().rstrip("/")
+        self.timeout = int(os.getenv("MINGZHI_TIMEOUT", "60"))
         self.sleep_sec = float(os.getenv("MINGZHI_SLEEP_SEC", "0.5"))
+
+        self._token: str | None = None
         self.session = requests.Session()
+        self.session.trust_env = False  # 绕过系统代理，与旧脚本 proxies=None 保持一致
         self.session.headers.update(
             {
+                "Content-Type": "application/json",
+                "Origin": self.origin,
+                "Referer": f"{self.origin}/",
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-                "Accept": "application/json, text/plain, */*",
             }
         )
-        if self.api_token:
-            self.session.headers["Authorization"] = self.api_token
-        if self.api_cookie:
-            self.session.headers["Cookie"] = self.api_cookie
+
+    def _build_url(self, path_or_url: str) -> str:
+        raw = path_or_url.strip()
+        if raw.startswith(("http://", "https://")):
+            return raw
+        if not self.api_base:
+            return ""
+        return urljoin(f"{self.api_base}/", raw.lstrip("/"))
+
+    def _login(self) -> str:
+        if not self.login_url or not self.username or not self.password:
+            raise ValueError("请在 .env 中完整配置 MINGZHI_API_BASE / MINGZHI_USERNAME / MINGZHI_PASSWORD")
+        resp = self.session.post(
+            self.login_url,
+            json={"username": self.username, "password": self.password},
+            proxies=NO_PROXY,
+            timeout=15,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        token = data.get("token")
+        if not token:
+            raise RuntimeError(f"铭志登录失败: {data}")
+        self._token = token
+        return token
+
+    def _get_token(self) -> str:
+        return self._token or self._login()
 
     def _normalize_payload(self, order_num: str, resp_json: dict[str, Any]) -> dict[str, Any] | None:
-        """兼容接口外层包裹(data/list)并统一对齐 ODS 顶层 7 键结构"""
-        body = resp_json.get("data", resp_json)
+        """校验 code=200 并对齐 ODS 顶层 7 键结构"""
+        if resp_json.get("code") != 200:
+            raise RuntimeError(f"接口返回异常: {resp_json}")
+        body = resp_json.get("data")
         if isinstance(body, list):
-            body = body[0] if body else None
+            # 优先精确匹配当前单号，否则取首条
+            matched = next((x for x in body if isinstance(x, dict) and x.get("order_num") == order_num), None)
+            body = matched or (body[0] if body else None)
         if not isinstance(body, dict) or not body.get("track_list"):
             return None
         return {
@@ -55,18 +94,30 @@ class MingzhiAdapter(BaseCarrierAdapter):
         }
 
     def fetch_tracking(self, order_num: str) -> dict[str, Any] | None:
-        if not self.api_url:
-            raise ValueError("未配置环境变量 MINGZHI_API_URL，请先在 .env 中填入铭志查询接口地址")
+        if not self.track_url:
+            raise ValueError("未配置 MINGZHI_API_BASE 或 MINGZHI_TRACK_URL")
 
         last_err: Exception | None = None
         for attempt in range(1, 4):
             try:
-                # 若旧采集脚本为 GET 请求或参数键名不同，仅需调整此处请求方式与参数键
+                token = self._get_token()
                 resp = self.session.post(
-                    self.api_url,
-                    json={"order_num": order_num},
+                    self.track_url,
+                    json={"order_nums": order_num},
+                    headers={"Authorization": f"Bearer {token}"},
+                    proxies=NO_PROXY,
                     timeout=self.timeout,
                 )
+                if resp.status_code == 401:
+                    self._token = None
+                    token = self._login()
+                    resp = self.session.post(
+                        self.track_url,
+                        json={"order_nums": order_num},
+                        headers={"Authorization": f"Bearer {token}"},
+                        proxies=NO_PROXY,
+                        timeout=self.timeout,
+                    )
                 resp.raise_for_status()
                 time.sleep(self.sleep_sec)
                 return self._normalize_payload(order_num, resp.json())
