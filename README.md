@@ -152,8 +152,15 @@ streamlit run streamlit_app/streamlit_app.py
 
 ---
 
-## 6. 看板与操作台效果预览
+## 6. 运营操作台效果预览
 
-> *(将 Power BI 看板截图与 Streamlit 运营台截图存入 `docs/images/` 后取消下方注释即可展示)*
-> - `docs/images/powerbi_dashboard.png` — Power BI 物流商成本时效与滞留监控看板
-> - `docs/images/streamlit_ops.png` — Streamlit 运营补录与 DQ 质量门禁面板
+> **数据脱敏说明**：以下截图均基于独立脱敏演示库（`scripts/generate_demo_db.py` 生成的 `fba_dw_demo` 模拟数据）渲染，不包含任何企业真实业务数据。
+
+### 在途滞留预警（ADS 滞留监控与动态 ETA）
+![在途滞留预警](docs/images/streamlit_anomaly.png)
+
+### 人工台账补录（直写 DWD 扩展表，防 API 覆盖）
+![人工台账补录](docs/images/streamlit_manual.png)
+
+### 数仓健康与调度（7 条 DQ 门禁与作业审计日志）
+![数仓健康与调度](docs/images/streamlit_dq.png)

@@ -16,6 +16,10 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+import os
+
+DB_NAME = os.getenv("DB_NAME", "fba_dw")
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 from pipelines.adapters.base import get_db_conn
@@ -150,7 +154,7 @@ def upsert_manual_ext(order_num: str, fields: dict[str, Any]) -> None:
     conn = get_db_conn()
     try:
         with conn.cursor() as cur:
-            cur.execute("SHOW COLUMNS FROM fba_dw.dwd_shipment_manual_ext")
+            cur.execute(f"SHOW COLUMNS FROM {DB_NAME}.dwd_shipment_manual_ext")
             table_cols = {r["Field"] for r in cur.fetchall()}
 
             payload = {"order_num": order_num.strip()}
@@ -166,7 +170,7 @@ def upsert_manual_ext(order_num: str, fields: dict[str, Any]) -> None:
             upd_sql = ", ".join(f"{c} = VALUES({c})" for c in cols if c != "order_num")
 
             sql = f"""
-                INSERT INTO fba_dw.dwd_shipment_manual_ext ({col_sql})
+                INSERT INTO {DB_NAME}.dwd_shipment_manual_ext ({col_sql})
                 VALUES ({val_sql})
                 ON DUPLICATE KEY UPDATE {upd_sql}
             """
@@ -179,10 +183,10 @@ def upsert_manual_ext(order_num: str, fields: dict[str, Any]) -> None:
 def render_tab_anomaly() -> None:
     st.subheader("在途货件滞留预警")
     df = query_df(
-        """
+        f"""
         SELECT *
-        FROM fba_dw.ads_shipment_anomaly_monitor
-        WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM fba_dw.ads_shipment_anomaly_monitor)
+        FROM {DB_NAME}.ads_shipment_anomaly_monitor
+        WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM {DB_NAME}.ads_shipment_anomaly_monitor)
         """
     )
     if df.empty:
@@ -216,10 +220,10 @@ def render_tab_manual() -> None:
     st.subheader("人工台账补录（人工优先，防 API 覆盖）")
 
     dq_df = query_df(
-        """
+        f"""
         SELECT rule_code, sample_keys
-        FROM fba_dw.meta_dq_check_log
-        WHERE biz_date = (SELECT MAX(biz_date) FROM fba_dw.meta_dq_check_log)
+        FROM {DB_NAME}.meta_dq_check_log
+        WHERE biz_date = (SELECT MAX(biz_date) FROM {DB_NAME}.meta_dq_check_log)
           AND rule_code IN ('DQ04_TERMINAL_MISSING_DEL', 'DQ05_COST_OUTLIER')
           AND failed_count > 0
         """
@@ -251,7 +255,7 @@ def render_tab_manual() -> None:
         return
 
     cur_df = query_df(
-        "SELECT * FROM fba_dw.dws_shipment_current WHERE order_num = %s",
+        f"SELECT * FROM {DB_NAME}.dws_shipment_current WHERE order_num = %s",
         (order_num,),
     )
     if cur_df.empty:
@@ -327,10 +331,10 @@ def render_tab_dq_ops() -> None:
 
     st.markdown("**最新 7 条数据质量巡检结果**")
     dq_df = query_df(
-        """
+        f"""
         SELECT biz_date, rule_code, severity, failed_count, rule_name, sample_keys, checked_at
-        FROM fba_dw.meta_dq_check_log
-        WHERE biz_date = (SELECT MAX(biz_date) FROM fba_dw.meta_dq_check_log)
+        FROM {DB_NAME}.meta_dq_check_log
+        WHERE biz_date = (SELECT MAX(biz_date) FROM {DB_NAME}.meta_dq_check_log)
         ORDER BY rule_code
         """
     )
@@ -338,9 +342,9 @@ def render_tab_dq_ops() -> None:
 
     st.markdown("**最近 15 条 ELT 作业审计日志**")
     job_df = query_df(
-        """
+        f"""
         SELECT sync_batch, step_name, status, rows_affected, duration_sec, finished_at, error_msg
-        FROM fba_dw.meta_etl_job_log
+        FROM {DB_NAME}.meta_etl_job_log
         ORDER BY id DESC
         LIMIT 15
         """
