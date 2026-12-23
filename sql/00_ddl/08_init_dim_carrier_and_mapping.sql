@@ -134,7 +134,6 @@ VALUES
     ('*',       'keyword',    '已出仓',     'IN_TRANSIT_SUB', 0, 70, '通用关键词: 已出仓装柜', 1),
     ('*',       'keyword',    '送仓',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 派送/送仓动态', 1),
     ('*',       'keyword',    '卡车',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 卡车预约/派送中', 1),
-    ('*',       'keyword',    '卡车',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 卡车预约/派送中', 1),
     ('*',       'keyword',    '船名',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 船名/航次信息节点', 1),
     ('*',       'keyword',    '航次',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 船名/航次信息节点', 1)
 ON DUPLICATE KEY UPDATE
