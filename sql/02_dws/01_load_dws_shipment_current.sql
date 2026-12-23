@@ -141,13 +141,7 @@ FROM (
             COALESCE(m.manual_arr_date, ta.auto_arr_date) AS arr_date,
             COALESCE(m.manual_del_date, ta.auto_del_date) AS del_date,
             m.amazon_eta,
-            COALESCE(
-                NULLIF(m.manual_status, ''),
-                CASE
-                    WHEN COALESCE(m.manual_del_date, ta.auto_del_date) IS NOT NULL THEN '已送达'
-                    ELSE '在途'
-                END
-            ) AS latest_status,
+            COALESCE(NULLIF(m.manual_status, ''), '在途') AS latest_status,
             COALESCE(NULLIF(m.manual_dynamic, ''), tl.auto_dynamic) AS latest_dynamic,
             COALESCE(ta.has_exception_event, 0)                     AS has_exception_event,
             m.weight_kg,
@@ -213,7 +207,7 @@ FROM (
         amazon_eta,
         latest_status,
         latest_dynamic,
-        CASE WHEN latest_status IN ('上架', '索赔成功', '已送达') THEN 1 ELSE 0 END AS is_terminal,
+        CASE WHEN latest_status IN ('上架', '索赔成功') THEN 1 ELSE 0 END AS is_terminal,
         has_exception_event,
         CASE
             WHEN aw_date IS NOT NULL AND dep_date IS NOT NULL
@@ -234,7 +228,7 @@ FROM (
             ELSE NULL
         END AS arr_to_del_days,
         CASE
-            WHEN latest_status IN ('上架', '索赔成功', '已送达')
+            WHEN latest_status IN ('上架', '索赔成功')
              AND aw_date IS NOT NULL AND del_date IS NOT NULL
              AND DATEDIFF(del_date, aw_date) BETWEEN 1 AND 365
             THEN DATEDIFF(del_date, aw_date)

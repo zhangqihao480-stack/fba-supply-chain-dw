@@ -53,8 +53,8 @@ FROM (
             NULLIF(NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(o.raw_payload, '$.product_name')))   COLLATE utf8mb4_unicode_ci, ''), 'null') AS product_name,
             NULLIF(NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(o.raw_payload, '$.country_code')))   COLLATE utf8mb4_unicode_ci, ''), 'null') AS country_code,
             NULLIF(NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(o.raw_payload, '$.tracking_num')))   COLLATE utf8mb4_unicode_ci, ''), 'null') AS tracking_num,
-            UPPER(TRIM(jt.track_code)) COLLATE utf8mb4_unicode_ci AS track_code,
-            NULLIF(TRIM(jt.track_name) COLLATE utf8mb4_unicode_ci, '') AS track_name,
+            UPPER(TRIM(COALESCE(jt.track_code, ''))) COLLATE utf8mb4_unicode_ci AS track_code,
+            LEFT(NULLIF(TRIM(jt.track_name) COLLATE utf8mb4_unicode_ci, ''), 128) AS track_name,
             NULLIF(NULLIF(TRIM(jt.location) COLLATE utf8mb4_unicode_ci, ''), 'None') AS location,
             NULLIF(
                 TRIM(REGEXP_REPLACE(COALESCE(jt.description, ''), '^None[[:space:]:：,-]*', '')) COLLATE utf8mb4_unicode_ci,
@@ -74,7 +74,7 @@ FROM (
             )
         ) jt
         WHERE o.rn = 1
-          AND NULLIF(TRIM(jt.track_code), '') IS NOT NULL
+          AND (NULLIF(TRIM(jt.track_code), '') IS NOT NULL OR NULLIF(TRIM(jt.description), '') IS NOT NULL)
           AND NULLIF(TRIM(jt.create_date), '') IS NOT NULL
     )
     SELECT

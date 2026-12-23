@@ -98,3 +98,48 @@ ON DUPLICATE KEY UPDATE
     priority     = new_val.priority,
     remark       = new_val.remark,
     is_active    = new_val.is_active;
+
+-- ============================================================================
+-- 乐众 (lezhong) 升级为 API 采集级 + 13 条精确码 + 补充关键词防线
+-- ============================================================================
+UPDATE fba_dw.dim_carrier_channel
+SET ingest_tier = 'api'
+WHERE carrier_code = 'lezhong';
+
+INSERT INTO fba_dw.dim_carrier_event_mapping
+    (carrier_code, match_type, raw_pattern, std_stage, is_milestone, priority, remark, is_active)
+VALUES
+    -- 乐众里程碑精确码 (priority=10)
+    ('lezhong', 'exact_code', 'IR',         'SHIPPED',        1, 10, '乐众: 快件电子信息已收到 -> aw_date', 1),
+    ('lezhong', 'exact_code', 'DA',         'DEPARTED',       1, 10, '乐众: 船只离开始发港 -> dep_date', 1),
+    ('lezhong', 'exact_code', 'DC',         'ARRIVED',        1, 10, '乐众: 船只到达目的港 -> arr_date', 1),
+    ('lezhong', 'exact_code', 'POD_UPLOAD', 'DELIVERED',      1, 10, '乐众: POD已上传归一化节点 -> del_date', 1),
+
+    -- 乐众在途子节点精确码 (priority=30；FDD 仅作参考，不直接写 del_date)
+    ('lezhong', 'exact_code', 'AF',         'IN_TRANSIT_SUB', 0, 30, '乐众: 快件到达作业中心', 1),
+    ('lezhong', 'exact_code', 'DF',         'IN_TRANSIT_SUB', 0, 30, '乐众: 快件操作完成离开作业中心', 1),
+    ('lezhong', 'exact_code', 'CDS',        'IN_TRANSIT_SUB', 0, 30, '乐众: 始发地开始报关', 1),
+    ('lezhong', 'exact_code', 'SCO',        'IN_TRANSIT_SUB', 0, 30, '乐众: 始发地完成报关', 1),
+    ('lezhong', 'exact_code', 'CP',         'IN_TRANSIT_SUB', 0, 30, '乐众: 正在清关', 1),
+    ('lezhong', 'exact_code', 'DCC',        'IN_TRANSIT_SUB', 0, 30, '乐众: 目的地完成清关', 1),
+    ('lezhong', 'exact_code', 'DWH',        'IN_TRANSIT_SUB', 0, 30, '乐众: 到达承运商目的地仓', 1),
+    ('lezhong', 'exact_code', 'CCA',        'IN_TRANSIT_SUB', 0, 30, '乐众: 确认亚马逊FC预约', 1),
+    ('lezhong', 'exact_code', 'FDD',        'IN_TRANSIT_SUB', 0, 30, '乐众: 完整投递至FC(不写del_date，严格以POD上传为准)', 1),
+
+    -- 补充通用关键词防线（承接乐众空 track_code 的提醒/预测节点）
+    ('*',       'keyword',    'POD已上传',   'DELIVERED',      1, 45, '通用关键词: POD上传送达防线', 1),
+    ('*',       'keyword',    '拥堵',       'EXCEPTION',      0, 60, '通用关键词: 港口/路线拥堵', 1),
+    ('*',       'keyword',    '延后',       'EXCEPTION',      0, 60, '通用关键词: 船期/派送延后', 1),
+    ('*',       'keyword',    '预计',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 预计开船/到达等预测节点', 1),
+    ('*',       'keyword',    '已出仓',     'IN_TRANSIT_SUB', 0, 70, '通用关键词: 已出仓装柜', 1),
+    ('*',       'keyword',    '送仓',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 派送/送仓动态', 1),
+    ('*',       'keyword',    '卡车',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 卡车预约/派送中', 1),
+    ('*',       'keyword',    '卡车',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 卡车预约/派送中', 1),
+    ('*',       'keyword',    '船名',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 船名/航次信息节点', 1),
+    ('*',       'keyword',    '航次',       'IN_TRANSIT_SUB', 0, 70, '通用关键词: 船名/航次信息节点', 1)
+ON DUPLICATE KEY UPDATE
+    std_stage    = VALUES(std_stage),
+    is_milestone = VALUES(is_milestone),
+    priority     = VALUES(priority),
+    remark       = VALUES(remark),
+    is_active    = VALUES(is_active);

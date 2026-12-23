@@ -46,18 +46,28 @@ class BaseCarrierAdapter(ABC):
     def fetch_tracking(self, order_num: str) -> dict[str, Any] | None:
         """向物流商接口请求单票轨迹，返回标准化顶层 JSON 字典；无数据时返回 None"""
 
-    def get_active_orders(self, conn: pymysql.connections.Connection) -> list[str]:
-        """仅拉取未终态(is_terminal=0)的在途货件，避免无效全量轮询"""
-        sql = """
-            SELECT order_num
-            FROM fba_dw.dws_shipment_current
-            WHERE carrier_code = %s
-              AND is_terminal = 0
-            ORDER BY COALESCE(aw_date, DATE('1900-01-01')) DESC, order_num
-        """
-        with conn.cursor() as cur:
-            cur.execute(sql, (self.carrier_code,))
-            return [r["order_num"] for r in cur.fetchall()]
+    def get_active_orders(self, conn) -> list[str]:
+            """获取待拉取货件：
+            1. 未终态在途货件 (is_terminal = 0)
+            2. 近 30 天内已上架但缺失送达日的补查货件（避免 DQ04 终态缺送达日断档）
+            """
+            sql = """
+                SELECT order_num, COALESCE(aw_date, '1900-01-01') AS sort_dt
+                FROM dws_shipment_current
+                WHERE carrier_code = %s
+                AND (
+                    is_terminal = 0
+                    OR (
+                        latest_status = '上架'
+                        AND del_date IS NULL
+                        AND COALESCE(arr_date, aw_date) >= CURDATE() - INTERVAL 30 DAY
+                    )
+                )
+                ORDER BY sort_dt DESC, order_num
+            """
+            with conn.cursor() as cur:
+                cur.execute(sql, (self.carrier_code,))
+                return [r["order_num"] for r in cur.fetchall()]
 
     def get_latest_hashes(
         self, conn: pymysql.connections.Connection, order_nums: list[str]
@@ -96,7 +106,7 @@ class BaseCarrierAdapter(ABC):
         error_msg: str | None = None,
     ) -> None:
         finished_at = datetime.now()
-        duration_sec = max(0, int((finished_at - started_at).total_seconds()))
+        duration_sec = max(0, round((finished_at - started_at).total_seconds(),2))
         sql = """
             INSERT INTO fba_dw.meta_etl_job_log (
                 sync_batch, biz_date, step_name, status,

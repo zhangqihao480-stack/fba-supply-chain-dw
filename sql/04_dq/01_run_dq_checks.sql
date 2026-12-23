@@ -20,7 +20,7 @@ INSERT INTO fba_dw.meta_dq_check_log (
     sync_batch, biz_date, rule_code, rule_name, severity, failed_count, sample_keys
 )
 WITH bad AS (
-    SELECT DISTINCT CONCAT(order_num, ':', track_code) AS bad_key
+    SELECT DISTINCT CONCAT(order_num, ':', COALESCE(NULLIF(track_code, ''), LEFT(COALESCE(description, 'EMPTY'), 24))) AS bad_key
     FROM fba_dw.dwd_logistics_track_event
     WHERE std_stage = 'UNMAPPED'
 )
@@ -86,14 +86,14 @@ INSERT INTO fba_dw.meta_dq_check_log (
 WITH bad AS (
     SELECT order_num AS bad_key
     FROM fba_dw.dws_shipment_current
-    WHERE latest_status IN ('上架', '已送达')
+    WHERE latest_status = '上架'
       AND (aw_date IS NULL OR del_date IS NULL)
 )
 SELECT
     @v_sync_batch,
     CURDATE(),
     'DQ04_TERMINAL_MISSING_DEL',
-    '终态货件(上架/已送达)缺失出货日或送达日',
+    '终态货件(上架)缺失出货日或送达日',
     'WARN',
     (SELECT COUNT(*) FROM bad),
     COALESCE((SELECT JSON_ARRAYAGG(bad_key) FROM (SELECT bad_key FROM bad ORDER BY bad_key LIMIT 10) t), JSON_ARRAY());

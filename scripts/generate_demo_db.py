@@ -1,5 +1,5 @@
 """生成独立脱敏演示库 fba_dw_demo（克隆 fba_dw 表结构 + 灌入 100% 虚构数据）
-用途：供 Power BI 看板与 Streamlit 运营台截图展示，完全隔离真实生产数据。
+用途：供 Streamlit 运营台与 BI 看板截图展示，完全隔离真实生产数据。
 """
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ CORE_TABLES = [
     "dwd_shipment_manual_ext",
     "meta_dq_check_log",
     "meta_etl_job_log",
+    "sys_audit_log",
 ]
 
 FAKE_CARRIERS = [
@@ -75,7 +76,7 @@ def build_demo_data() -> None:
             # 2. 生成 12 个月成本与时效评分卡 (ads_carrier_cost_sla_monthly)
             monthly_rows = []
             for m_offset in range(11, -1, -1):
-                dt = (today.replace(day=1) - timedelta(days=m_offset * 30))
+                dt = today.replace(day=1) - timedelta(days=m_offset * 30)
                 stat_month = dt.strftime("%Y-%m")
                 for c_code, c_name, ch_name in FAKE_CARRIERS:
                     cnt = random.randint(8, 26)
@@ -84,26 +85,32 @@ def build_demo_data() -> None:
                     monthly_rows.append(
                         {
                             "stat_month": stat_month,
-                            "country_code": "US",
                             "country_name": "美国",
-                            "carrier_code": c_code,
                             "carrier_name": c_name,
                             "channel_name": ch_name,
                             "shipment_cnt": cnt,
+                            "completed_cnt": cnt,
+                            "on_time_cnt": int(cnt * random.uniform(0.78, 0.96)),
+                            "on_time_rate": round(random.uniform(0.78, 0.96), 4),
+                            "exception_cnt": random.randint(0, 2),
+                            "exception_rate": round(random.uniform(0.01, 0.08), 4),
                             "avg_transit_days": avg_days,
-                            "avg_total_days": round(avg_days + random.uniform(2.0, 5.0), 1),
+                            "p50_transit_days": avg_days,
+                            "p75_transit_days": round(avg_days + random.uniform(3.0, 6.0), 1),
+                            "valid_cost_cnt": cnt,
+                            "total_weight_kg": round(cnt * random.uniform(350, 700), 2),
                             "weighted_cost_per_kg": cost_kg,
                             "total_cost": round(cnt * random.uniform(350, 700) * cost_kg, 2),
-                            "on_time_rate": round(random.uniform(0.78, 0.96), 4),
-                            "exception_rate": round(random.uniform(0.01, 0.08), 4),
+                            "total_short_box": round(random.uniform(0, 2), 2),
                             "updated_at": now,
                         }
                     )
             safe_insert(cur, "ads_carrier_cost_sla_monthly", monthly_rows)
 
-            # 3. 生成 24 票在途滞留监控 + 对应的 DWS 宽表数据
+            # 3. 生成 24 票在途滞留监控 + DWS 宽表 + 对应的人工台账基线
             anomaly_rows = []
             dws_rows = []
+            manual_rows = []
             stages = ["ARRIVED_WAIT_DEL", "SAILING", "WAIT_DEP"]
             for i in range(1, 25):
                 order_num = f"FBA_DEMO_{i:04d}"
@@ -116,16 +123,16 @@ def build_demo_data() -> None:
                 dep_dt = aw_dt + timedelta(days=3)
                 arr_dt = today - timedelta(days=stalled) if stage == "ARRIVED_WAIT_DEL" else None
                 p50 = round(random.uniform(22.0, 32.0), 1)
-                p75 = round(p50 + random.uniform(4.0, 8.0), 1)
                 eta = today + timedelta(days=random.randint(2, 12))
                 weight = round(random.uniform(180.0, 620.0), 1)
                 unit_p = round(random.uniform(8.5, 14.5), 2)
+                cost = round(weight * unit_p, 2)
 
                 anomaly_rows.append(
                     {
                         "snapshot_date": today,
                         "order_num": order_num,
-                        "carrier_code": c_code,
+                        "country_name": "美国",
                         "carrier_name": c_name,
                         "channel_name": ch_name,
                         "warehouse_code": wh,
@@ -133,7 +140,6 @@ def build_demo_data() -> None:
                         "stage_start_date": arr_dt or dep_dt,
                         "stalled_days": stalled,
                         "baseline_p50": p50,
-                        "baseline_p75": p75,
                         "predicted_eta": eta,
                         "eta_confidence": random.choice(["high", "medium"]),
                         "is_stalled_anomaly": is_anomaly,
@@ -143,6 +149,7 @@ def build_demo_data() -> None:
                 dws_rows.append(
                     {
                         "order_num": order_num,
+                        "country_name": "美国",
                         "carrier_code": c_code,
                         "carrier_name": c_name,
                         "channel_name": ch_name,
@@ -153,13 +160,35 @@ def build_demo_data() -> None:
                         "del_date": None,
                         "weight_kg": weight,
                         "unit_price": None if i in (5, 6) else unit_p,
-                        "total_cost": None if i in (5, 6) else round(weight * unit_p, 2),
+                        "total_cost": None if i in (5, 6) else cost,
                         "latest_status": "在途",
+                        "is_terminal": 0,
+                        "updated_at": now,
+                    }
+                )
+                manual_rows.append(
+                    {
+                        "order_num": order_num,
+                        "warehouse_code": wh,
+                        "country_name": "美国",
+                        "channel_name": ch_name,
+                        "carrier_code": c_code,
+                        "carrier_name": c_name,
+                        "manual_aw_date": aw_dt if c_code != "CR01" else None,
+                        "manual_dep_date": dep_dt if c_code != "CR01" else None,
+                        "manual_arr_date": arr_dt if c_code != "CR01" else None,
+                        "manual_del_date": None,
+                        "manual_status": None,
+                        "weight_kg": weight,
+                        "unit_price": None if i in (5, 6) else unit_p,
+                        "legacy_total_cost": None if i in (5, 6) else cost,
+                        "updated_by": "demo_seed",
                         "updated_at": now,
                     }
                 )
             safe_insert(cur, "ads_shipment_anomaly_monitor", anomaly_rows)
             safe_insert(cur, "dws_shipment_current", dws_rows)
+            safe_insert(cur, "dwd_shipment_manual_ext", manual_rows)
 
             # 4. 生成 7 条 DQ 巡检日志 (meta_dq_check_log)
             dq_rows = [
@@ -176,6 +205,7 @@ def build_demo_data() -> None:
                 "meta_dq_check_log",
                 [
                     {
+                        "sync_batch": f"{today:%Y%m%d}_dq",
                         "biz_date": today,
                         "rule_code": rc,
                         "severity": sev,
@@ -191,14 +221,14 @@ def build_demo_data() -> None:
             # 5. 生成最近 8 条 ELT 作业审计日志 (meta_etl_job_log)
             batch_id = f"{now:%Y%m%d_%H%M%S}_demo"
             steps = [
-                ("ods_sync_mingzhi", 128, 4),
-                ("dwd_track_event", 128, 2),
-                ("dwd_item_detail", 64, 1),
-                ("dws_shipment_current", 24, 1),
-                ("dws_batch_summary", 8, 1),
-                ("ads_sla_baseline", 42, 2),
-                ("ads_monthly_scorecard", 48, 1),
-                ("dq_checks", 7, 1),
+                ("ods_sync_mingzhi", 128, 3.82),
+                ("dwd_track_event", 128, 1.45),
+                ("dwd_item_detail", 64, 0.68),
+                ("dws_shipment_current", 24, 0.92),
+                ("dws_batch_summary", 8, 0.31),
+                ("ads_sla_baseline", 42, 1.84),
+                ("ads_monthly_scorecard", 48, 0.55),
+                ("dq_checks", 7, 0.41),
             ]
             safe_insert(
                 cur,
@@ -219,8 +249,34 @@ def build_demo_data() -> None:
                 ],
             )
 
+            # 6. 生成 2 条脱敏人工变更审计样例 (sys_audit_log)
+            audit_rows = [
+                {
+                    "table_name": "dwd_shipment_manual_ext",
+                    "record_key": "FBA_DEMO_0005",
+                    "action_type": "UPDATE",
+                    "operator_name": "ops_demo",
+                    "before_json": json.dumps({"manual_del_date": None, "unit_price": None}, ensure_ascii=False),
+                    "after_json": json.dumps(
+                        {"manual_del_date": (today - timedelta(days=2)).isoformat(), "unit_price": 11.5},
+                        ensure_ascii=False,
+                    ),
+                    "operated_at": now - timedelta(hours=2),
+                },
+                {
+                    "table_name": "dwd_shipment_manual_ext",
+                    "record_key": "FBA_DEMO_0006",
+                    "action_type": "UPDATE",
+                    "operator_name": "ops_demo",
+                    "before_json": json.dumps({"legacy_total_cost": None, "remark": None}, ensure_ascii=False),
+                    "after_json": json.dumps({"legacy_total_cost": 4280.0, "remark": "核对账单补录总费"}, ensure_ascii=False),
+                    "operated_at": now - timedelta(minutes=35),
+                },
+            ]
+            safe_insert(cur, "sys_audit_log", audit_rows)
+
         conn.commit()
-        print(f"[SUCCESS] 独立脱敏演示库 `{DEMO_DB}` 已生成完毕！可直接供 Power BI 与 Streamlit 截图使用。")
+        print(f"[SUCCESS] 独立脱敏演示库 `{DEMO_DB}` 已生成完毕（含 sys_audit_log 样例）！")
     finally:
         conn.close()
 
