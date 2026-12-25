@@ -11,11 +11,11 @@
 - **幂等性**：使用 `INSERT IGNORE`，重复执行不报错、不翻倍。
 
 ### 1.2 `dim_carrier_channel`（8 家物流商分级）
-- 仅 `mingzhi`（铭志）的 `ingest_tier = 'api'`，进入日常自动化调度 DAG。
-- 其余 7 家历史物流商（天拓、扬程、明日之星、乐众、飞梦、环越、AGL）标为 `legacy`，只承接 A4 一次性历史迁移。
+- `mingzhi`（铭志）与 `lezhong`（乐众）的 `ingest_tier = 'api'`，进入日常自动化调度 DAG 并行采集。
+- 其余 6 家非 API 物流商（天拓、扬程、明日之星、飞梦、环越、AGL）标为 `legacy`，通过 23 列台账导入器单向接入。
 
 ### 1.3 `dim_carrier_event_mapping`（6 阶段归一化与优先级）
-- 收录实库 28 个 `track_code` + 23 条通用中文关键词兜底规则（`carrier_code = '*'`），共 **51 条规则**。
+- 收录铭志 28 个精确码 + 乐众 13 个精确码 + 通用中文关键词防线（`carrier_code = '*'`），合计 **75 条规则**（与 `08_init_dim_carrier_and_mapping.sql` 保持一致）。
 - **优先级梯度**：`10` 四大里程碑 → `20` 真异常（晚开/晚到/改约/换船/查验）→ `30` 正常中转 → `40` TA 关键词防线 → `50~70` 通用关键词。
 - **`TA` 防线**：`TA`（精确码，优先级 30）与 `铁路已到达`（关键词，优先级 40）强制归入 `IN_TRANSIT_SUB`，严禁映射为 `DELIVERED`。
 
@@ -56,4 +56,4 @@ FROM fba_dw.dim_carrier_event_mapping
 WHERE raw_pattern IN ('TA', '铁路已到达');
 ```
 
-**预期结果**：`dim_date = 2922`，`dim_store = 4`，`dim_carrier_channel = 8`，`dim_carrier_event_mapping = 51`；且 `TA` 与 `铁路已到达` 均指向 `IN_TRANSIT_SUB`。
+**预期结果**：`dim_date = 2922`，`dim_store = 4`，`dim_carrier_channel = 8`（2 家 `api` + 6 家 `legacy`），`dim_carrier_event_mapping = 75`；且 `TA` 与 `铁路已到达` 均指向 `IN_TRANSIT_SUB`。

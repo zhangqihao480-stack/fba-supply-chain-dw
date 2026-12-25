@@ -1,7 +1,7 @@
 """23列《货件时效表》单向导入器 -> dwd_shipment_manual_ext
 用途：
-1. 为 7 家非 API 物流商提供持续、幂等的台账录入通道，消除新旧库双轨漂移。
-2. 对 API 物流商（铭志）执行严格防锁死策略：仅写入人工差异日期、终态状态及财务/业务补录列，不覆盖自动在途轨迹。
+1. 为 6 家非 API 物流商提供持续、幂等的台账录入通道，消除新旧库双轨漂移。
+2. 对 API 物流商（铭志、乐众）执行严格防锁死策略：仅写入人工差异日期、终态状态及财务/业务补录列，不覆盖自动在途轨迹。
 """
 from __future__ import annotations
 
@@ -248,7 +248,7 @@ def build_upsert_payload(
         m_status = st if st in ("在途", "上架", "索赔成功") else None
         m_dynamic = None
     else:
-        # 7 家非 API 物流商或尚无轨迹记录的货件：台账为主真源
+        # 6 家非 API 物流商或尚无轨迹记录的货件：台账为主真源
         m_aw = rec["aw_date"]
         m_dep = rec["dep_date"]
         m_arr = rec["arr_date"]
